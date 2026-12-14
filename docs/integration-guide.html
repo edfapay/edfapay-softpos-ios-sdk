@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EdfaPay SoftPOS iOS SDK: Integration Guide</title>
+<meta name="claude:search" content="Developer integration guide for the EdfaPay SoftPOS iOS SDK. Covers installation, sign-in, card payments, Tap to Pay, use cases, error codes and tips, with a searchable error table and PDF export.">
+<style>
+:root{--bg:#fff;--fg:#17212b;--mut:#5b6875;--line:#e2e7ec;--soft:#f5f7f9;--acc:#06786a;--accbg:#e7f4f2;--warn:#8a5300;--warnbg:#fff4e0;--info:#1d4f91;--infobg:#eaf1fb;--codebg:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#10151a;--fg:#e6ebf0;--mut:#9aa7b4;--line:#27313b;--soft:#171e25;--acc:#4fd1bd;--accbg:#10302c;--warn:#f2c277;--warnbg:#33270f;--info:#9cc2f5;--infobg:#14243a;--codebg:#161d24}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top b{font-size:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:8px;padding:6px 14px}
+.primary{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;max-width:1180px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:55px;align-self:start;max-height:calc(100vh - 55px);overflow:auto;padding:20px 0;font-size:14px}
+nav ol{margin:0;padding-left:22px}nav a{color:var(--mut);text-decoration:none;display:block;padding:3px 0}nav a:hover,nav a.on{color:var(--acc)}
+main{padding:8px 0 80px;min-width:0}
+.cover{padding:36px 0 28px;border-bottom:1px solid var(--line)}
+.cover h1{font-size:34px;line-height:1.2;margin:0 0 8px}.cover p{color:var(--mut);margin:0}
+section{counter-increment:s;padding-top:30px}
+h2{font-size:24px;margin:0 0 12px;scroll-margin-top:66px}section{scroll-margin-top:60px}
+section h2::before{content:counter(s) ". ";color:var(--acc)}
+h3{font-size:17px;margin:26px 0 8px;break-after:avoid}
+code{font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.code{border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden;background:var(--codebg)}
+.ct{display:flex;justify-content:space-between;align-items:center;padding:3px 8px 3px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+.copy{font-size:12px;padding:1px 10px}
+pre{margin:0;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55}pre code{font-size:inherit;overflow-wrap:normal}
+.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}
+.note{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:4px solid}
+.tip{background:var(--accbg);border-color:var(--acc)}.warn{background:var(--warnbg);border-color:var(--warn)}.info{background:var(--infobg);border-color:var(--info)}
+.note b:first-child{margin-right:4px}
+.new{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--warn);color:var(--warn);border-radius:99px;padding:0 8px;vertical-align:middle;white-space:nowrap}
+.flow{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;counter-reset:f;margin:12px 0}
+.flow li{position:relative;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 12px;font-size:13.5px}
+.flow li+li::before{content:"→";position:absolute;left:-17px;top:6px;color:var(--mut)}
+.uc{border-bottom:1px solid var(--line);padding-bottom:6px}
+.check{list-style:none;padding-left:0}.check li::before{content:"☐  ";color:var(--acc)}
+table.errors{table-layout:fixed;min-width:640px}.errors th:nth-child(1){width:8%}.errors th:nth-child(2){width:28%}.errors th:nth-child(3){width:28%}.errors th:nth-child(4){width:26%}.errors th:nth-child(5){width:10%}
+.errors td{overflow-wrap:break-word}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.filters input[type=search],.filters select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.filters input[type=search]{flex:1;min-width:200px}
+footer{margin-top:40px;color:var(--mut);font-size:13px}
+.toc-print{display:none}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none;border-bottom:1px solid var(--line)}}
+@page{size:A4;margin:16mm 14mm 18mm}
+@media print{
+:root{--bg:#fff;--fg:#111;--mut:#555;--line:#cfd6dd;--soft:#f3f5f7;--acc:#06786a;--accbg:#e7f4f2;--warn:#8a5300;--warnbg:#fff4e0;--info:#1d4f91;--infobg:#eaf1fb;--codebg:#f6f8fa}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:10.5pt}.top,nav,.copy,.filters{display:none!important}
+.wrap{display:block;max-width:none;padding:0}main{padding:0}
+.cover{height:240mm;display:flex;flex-direction:column;justify-content:center;border:0;break-after:page}
+.toc-print{display:block;break-after:page}.toc-print ol{font-size:13pt;line-height:2}.toc-print a{color:var(--fg);text-decoration:none}
+section{break-before:page;padding-top:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8.5pt}pre code{overflow-wrap:anywhere}
+.code,.tw,table{overflow:visible}.note,.flow,tr,.uc{break-inside:avoid}.ct{break-after:avoid}table.errors{min-width:0;font-size:8.5pt}.errors code{font-size:7.5pt}
+thead{display:table-header-group}table{font-size:9pt}
+tr[hidden]{display:table-row}
+a{color:var(--acc)}
+}
+</style>
+</head>
+<body>
+<div class="top"><b>EdfaPay SoftPOS iOS SDK</b><!--PDF--><button class="primary" type="button" onclick="window.print()">Export PDF</button><!--/PDF--></div>
+<div class="wrap">
+<nav aria-label="Contents"><ol><li><a href="#overview">Overview</a></li><li><a href="#install">Installation</a></li><li><a href="#setup">Project setup</a></li><li><a href="#quickstart">Quick start</a></li><li><a href="#config">Environments and configuration</a></li><li><a href="#auth">Sign-in and session</a></li><li><a href="#payments">Payments</a></li><li><a href="#ttp">Tap to Pay on iPhone</a></li><li><a href="#external">External reader</a></li><li><a href="#records">History, reconciliation and terminal</a></li><li><a href="#integrations">Integrations</a></li><li><a href="#security">Device security</a></li><li><a href="#usecases">Use cases</a></li><li><a href="#errors">Error codes</a></li><li><a href="#tips">Tips, checklist and troubleshooting</a></li><li><a href="#api">API reference</a></li><li><a href="#changes">What's new in 1.0.1</a></li></ol></nav>
+<main>
+<header class="cover"><h1>EdfaPay SoftPOS iOS SDK: Integration Guide</h1><p>Version 1.0.1 · Swift · iOS 17 or later · December 2026</p></header>
+<div class="toc-print"><h2 style="counter-increment:none">Contents</h2><ol><li><a href="#overview">Overview</a></li><li><a href="#install">Installation</a></li><li><a href="#setup">Project setup</a></li><li><a href="#quickstart">Quick start</a></li><li><a href="#config">Environments and configuration</a></li><li><a href="#auth">Sign-in and session</a></li><li><a href="#payments">Payments</a></li><li><a href="#ttp">Tap to Pay on iPhone</a></li><li><a href="#external">External reader</a></li><li><a href="#records">History, reconciliation and terminal</a></li><li><a href="#integrations">Integrations</a></li><li><a href="#security">Device security</a></li><li><a href="#usecases">Use cases</a></li><li><a href="#errors">Error codes</a></li><li><a href="#tips">Tips, checklist and troubleshooting</a></li><li><a href="#api">API reference</a></li><li><a href="#changes">What's new in 1.0.1</a></li></ol></div>
+<section id="overview"><h2>Overview</h2><p>EdfaPay SoftPOS turns an iPhone into a contactless payment terminal. The SDK handles sign-in, terminal binding, the card-read and result screens, secure submission to EdfaPay, receipts, history and reconciliation. Your app calls one object, <code>EdfaPayPlugin.shared</code>, and receives results through callbacks.</p><div class="tw"><table class=""><thead><tr><th></th><th>Requirement</th></tr></thead><tbody><tr><td>Platform</td><td>iOS 17.0 or later (iPhone)</td></tr><tr><td>Language</td><td>Swift, SwiftUI or UIKit host app</td></tr><tr><td>Tap to Pay on iPhone</td><td>iPhone XS or later, Apple's Tap to Pay entitlement, a merchant enabled for Tap to Pay</td></tr><tr><td>External reader</td><td>A supported external NFC reader. Ask EdfaPay which readers and integration are available to you.</td></tr><tr><td>From EdfaPay</td><td>Merchant account, at least one terminal, and sign-in details or an auth token per environment</td></tr></tbody></table></div><h3>How a payment moves</h3><ol class="flow"><li>Your app calls <code>purchase</code></li><li>SDK checks the device and session</li><li>SDK shows the card-read screen</li><li>Customer taps the card</li><li>SDK submits to EdfaPay</li><li>Result screen</li><li>Your callback</li></ol><div class="note info"><b>About this guide</b> It describes SDK 1.0.1. Items marked <span class="new">New in 1.0.1</span> were added since 1.0.0.</div></section><section id="install"><h2>Installation</h2><p>The SDK ships as a binary Swift package.</p><h3>Xcode</h3><ul><li><b>File ▸ Add Package Dependencies…</b></li><li>Enter <code>https://github.com/edfapay/edfapay-softpos-ios-sdk</code></li><li>Choose <b>Up to Next Major Version</b> from <code>1.0.1</code></li><li>Add the product <b>EdfaPaySoftPOS</b> to your app target</li></ul><h3>Package.swift</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>dependencies: [
+    .package(url: "https://github.com/edfapay/edfapay-softpos-ios-sdk", from: "1.0.1")
+],
+targets: [
+    .target(name: "YourApp", dependencies: [
+        .product(name: "EdfaPaySoftPOS", package: "edfapay-softpos-ios-sdk")
+    ])
+]</code></pre></div><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>import EdfaPaySoftPOS</code></pre></div><div class="note tip"><b>Tip</b> Pin a version for production builds and read the release notes before upgrading.</div></section><section id="setup"><h2>Project setup</h2><h3>Info.plist</h3><div class="tw"><table class=""><thead><tr><th>Key</th><th>Needed when</th></tr></thead><tbody><tr><td><code>NSCameraUsageDescription</code></td><td>The merchant scans a QR code to fill in sign-in fields</td></tr><tr><td><code>NSBluetoothAlwaysUsageDescription</code></td><td>You use an external reader</td></tr><tr><td><code>NSLocalNetworkUsageDescription</code></td><td>You use the remote channel (cash register integration)</td></tr><tr><td><code>NSLocationWhenInUseUsageDescription</code></td><td>Optional. The SDK never asks for location itself; see Geofence check</td></tr></tbody></table></div><div class="note warn"><b>Watch out</b> iOS ends the app as soon as it uses the camera or Bluetooth without the matching usage description.</div><h3>Tap to Pay entitlement</h3><p>Request the entitlement from Apple for your developer account, add it to your App ID and provisioning profile, then add it to the app's entitlements file:</p><div class="code"><div class="ct"><span>YourApp.entitlements</span><button class="copy" type="button">Copy</button></div><pre><code>&lt;key&gt;com.apple.developer.proximity-reader.payment.acceptance&lt;/key&gt;
+&lt;true/&gt;</code></pre></div><div class="note tip"><b>Tip</b> Apple grants a development entitlement first. TestFlight and App Store distribution need the separate distribution entitlement, so request it early.</div></section><section id="quickstart"><h2>Quick start</h2><p>A complete SwiftUI app that signs in and takes a payment:</p><div class="code"><div class="ct"><span>ShopApp.swift</span><button class="copy" type="button">Copy</button></div><pre><code>import SwiftUI
+import EdfaPaySoftPOS
+
+@main
+struct ShopApp: App {
+    init() {
+        #if DEBUG
+        EdfaPayPlugin.shared.enableLogs = true
+        // Without this, every call is refused under the Xcode debugger.
+        try? EdfaPayPlugin.shared.applyDevRelaxSecurityChecks()
+        #endif
+    }
+    var body: some Scene {
+        WindowGroup { PayView() }
+    }
+}
+
+struct PayView: View {
+    @State private var status = "Not signed in"
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text(status)
+            Button("Sign in", action: signIn)
+            Button("Pay 10.00", action: pay)
+        }
+    }
+
+    private func signIn() {
+        EdfaPayPlugin.shared.initiate(
+            credentials: EdfaPayCredentials(environment: .sandbox, authCode: "YOUR_AUTH_TOKEN"),
+            onSuccess: { _ in show("Ready") },
+            onTerminalBindingTask: { task in
+                Task { @MainActor in
+                    task.showSelectionUI { error in show(error.localizedDescription) }
+                }
+            },
+            onError: { error in show(error.localizedDescription) }
+        )
+    }
+
+    private func pay() {
+        EdfaPayPlugin.shared.purchase(
+            txnParams: TxnParams(amount: "10.00"),
+            onError: { error in show(error.localizedDescription) },
+            onPaymentProcessComplete: { approved, code, transaction, isFlowComplete in
+                guard isFlowComplete else { return }
+                show(approved ? "Approved \(transaction?.rrn ?? "")" : "Declined \(code ?? "")")
+            },
+            onCancelByUser: { show("Cancelled") }
+        )
+    }
+
+    private nonisolated func show(_ text: String) {
+        Task { @MainActor in status = text }
+    }
+}</code></pre></div><div class="note warn"><b>Watch out</b> Callbacks are not guaranteed to arrive on the main thread. Hop to <code>@MainActor</code> before you touch UI, as <code>show</code> does above.</div></section><section id="config"><h2>Environments and configuration</h2><p>There is no separate setup call. Choose the server before signing in; <code>initiate</code> takes it from the credentials.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.environment = .sandbox   // default: .production</code></pre></div><div class="tw"><table class=""><thead><tr><th>Value</th><th>Use it for</th></tr></thead><tbody><tr><td><code>.sandbox</code></td><td>Integration testing with test merchants</td></tr><tr><td><code>.production</code></td><td>Live payments (default)</td></tr><tr><td><code>.staging</code> <code>.development</code> <code>.demo</code> <code>.revamp</code></td><td>Only when EdfaPay asks you to</td></tr></tbody></table></div><div class="note warn"><b>Watch out</b> Changing <code>environment</code> signs the user out.</div><h3>Useful properties</h3><div class="tw"><table class=""><thead><tr><th>Property</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SDK_VERSION</code></td><td>Version string</td></tr><tr><td><code>enableLogs</code></td><td>Verbose logging. Set it before any other call, and keep it off in release builds.</td></tr><tr><td><code>animationSpeedX</code></td><td>Speed of the card-tap animations</td></tr><tr><td><code>await configuration</code></td><td>Active SDK configuration</td></tr><tr><td><code>await merchantName</code></td><td>Merchant name from the terminal configuration</td></tr></tbody></table></div><h3>Partner configuration</h3><p>Partners receive an encrypted configuration blob and key from EdfaPay. Apply it before signing in.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>func applyPartner(blob: String, key: [UInt8]) {
+    EdfaPayPlugin.shared.setPartnerConfig(blob, key: key)
+}</code></pre></div></section><section id="auth"><h2>Sign-in and session</h2><p>Payments need a signed-in session with a bound terminal. Pick one of three ways.</p><div class="tw"><table class=""><thead><tr><th>Way</th><th>Call</th><th>Screens shown</th></tr></thead><tbody><tr><td>SDK sign-in screens</td><td><code>initiate</code> without a token</td><td>Login, OTP, profile, terminal</td></tr><tr><td>Auth token</td><td><code>initiate</code> with <code>authCode</code></td><td>None (terminal picker if none is bound)</td></tr><tr><td>Your own screens</td><td><code>Extension</code> methods</td><td>Yours</td></tr></tbody></table></div><h3>SDK sign-in screens</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.initiate(
+    credentials: EdfaPayCredentials(environment: .sandbox),
+    onSuccess: { sessionId in print("Signed in", sessionId ?? "") },
+    onTerminalBindingTask: { _ in },          // handled by the SDK screens
+    onError: { error in print(error.localizedDescription) }
+)</code></pre></div><h3>Auth token and terminal binding</h3><p>With a token and no terminal bound to this device, you receive a <code>TerminalBindingTask</code>. Show the SDK picker, or choose a terminal yourself:</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.initiate(
+    credentials: EdfaPayCredentials(environment: .sandbox, authCode: "TOKEN"),
+    onSuccess: { _ in print("Ready") },
+    onTerminalBindingTask: { task in
+        if let terminal = task.terminals.first {
+            task.bind(terminal) { error in print(error.localizedDescription) }
+        }
+    },
+    onError: { error in print(error.localizedDescription) }
+)</code></pre></div><h3>Your own screens: phone or email with OTP</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>func signIn(email: String, password: String) {
+    EdfaPayPlugin.shared.Extension.loginWithCredentials(
+        email: email, password: password, location: Location(lat: 24.78, lng: 46.70),
+        onError: { print($0.error.message) },
+        onSuccess: { login in
+            // Ask for the OTP; it expires after login.otpExpireInSeconds
+            print(login.sessionId)
+        }
+    )
+}
+
+func confirm(sessionId: String, otp: String) {
+    EdfaPayPlugin.shared.Extension.verifyOtp(
+        sessionId: sessionId, otp: otp,
+        onError: { print($0.error.message) },
+        onSuccess: { login in bindTerminalIfNeeded(login) },
+        onProfileSelection: { profiles, sessionId in
+            guard let userId = profiles.first?.userId else { return }
+            EdfaPayPlugin.shared.Extension.selectUser(
+                sessionId: sessionId, userId: userId, otp: otp,
+                onError: { print($0.error.message) },
+                onSuccess: { login in bindTerminalIfNeeded(login) }
+            )
+        }
+    )
+}
+
+func bindTerminalIfNeeded(_ login: SdkLogin) {
+    let ext = EdfaPayPlugin.shared.Extension
+    guard login.getTSN() == nil else { return prepareTerminal() }
+    ext.getAvailableTerminal(
+        onError: { print($0.error.message) },
+        onSuccess: { terminals in
+            guard let terminal = terminals.first else { return }
+            ext.registerTerminal(
+                trsm: terminal.trsm,
+                onError: { print($0.error.message) },
+                onSuccess: { _ in prepareTerminal() }
+            )
+        }
+    )
+}
+
+func prepareTerminal() {
+    let ext = EdfaPayPlugin.shared.Extension
+    ext.getTerminalConfig(
+        onError: { print($0.error.message) },
+        onSuccess: { _ in
+            ext.getInitialKey(onError: { print($0.error.message) }, onSuccess: { _ in print("Ready") })
+        }
+    )
+}</code></pre></div><div class="note tip"><b>Tip</b> Use <code>Extension.loginWithPhone(phoneNumber:location:…)</code> for phone sign-in and <code>Extension.resendOtp</code> to send the code again.</div><h3>Terminal already bound to another device</h3><p><code>Terminal.isBoundToOtherDevice(currentDeviceId:)</code> tells you. Ask the merchant first, then free it and register it:</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>func rebind(_ terminal: Terminal) {
+    let ext = EdfaPayPlugin.shared.Extension
+    ext.unbindTerminal(
+        trsm: terminal.trsm,
+        onError: { print($0.error.message) },
+        onSuccess: { _ in
+            ext.registerTerminal(trsm: terminal.trsm,
+                                 onError: { print($0.error.message) },
+                                 onSuccess: { _ in print("Bound") })
+        }
+    )
+}</code></pre></div><h3>Restore and sign out</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.restoreSession { restored in
+    print(restored ? "Resume to the payment screen" : "Show sign-in")
+}
+
+let sessionId = EdfaPayPlugin.shared.getSessionId()
+let detail = EdfaPayPlugin.shared.getSessionDetail()
+
+EdfaPayPlugin.shared.logoutCurrentSession { error, success in
+    print(success, error?.localizedDescription ?? "")
+}</code></pre></div><div class="note tip"><b>Tip</b> Call <code>restoreSession</code> at launch so the merchant does not sign in every time. Set <code>environment</code> first if you do not use production.</div><h3>Profile information</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.Extension.getProfileInfo(
+    onError: { print($0.error.message) },
+    onSuccess: { info in print(info.outletName ?? "", info.terminalId ?? "", info.userRole ?? "") }
+)</code></pre></div></section><section id="payments"><h2>Payments</h2><div class="tw"><table class=""><thead><tr><th>Operation</th><th>Method</th><th>Needs</th></tr></thead><tbody><tr><td>Sale</td><td><code>purchase</code></td><td>Amount</td></tr><tr><td>Pre-authorisation</td><td><code>authorize</code></td><td>Amount</td></tr><tr><td>Capture</td><td><code>capture</code></td><td>Amount and the authorised transaction</td></tr><tr><td>Refund</td><td><code>refund</code></td><td>Amount and the original purchase</td></tr><tr><td>Reverse / void</td><td><code>reverse</code> <code>void</code></td><td>A purchase made in the last 60 seconds</td></tr><tr><td>Reverse last</td><td><code>reverseLastTransaction</code></td><td>Nothing</td></tr><tr><td>Any card flow with a type</td><td><code>checkout</code></td><td>Type and amount</td></tr></tbody></table></div><h3>Purchase with every callback</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>var params = TxnParams(amount: "25.00", orderId: "order-123")
+params.addAdditionalRequestParams(key: "custom_field", value: .string("value"))
+
+EdfaPayPlugin.shared.purchase(
+    flowType: .detail,
+    readerMode: .tapToPay,
+    txnParams: params,
+    onRequestTimerEnd: { print("Server is taking too long") },
+    onCardScanTimerEnd: { print("No card was presented") },
+    onError: { error in print(error.localizedDescription) },
+    onPaymentProcessComplete: { approved, code, transaction, isFlowComplete in
+        print(approved, code ?? "", transaction?.rrn ?? "", isFlowComplete)
+    },
+    onCancelByUser: { print("Cancelled") }
+)</code></pre></div><div class="note warn"><b>Watch out</b> With <code>.detail</code> and <code>.status</code>, <code>onPaymentProcessComplete</code> runs <b>twice</b>: with <code>isFlowComplete == false</code> when the server answers, and with <code>true</code> when the SDK screen closes. Record the sale once, and navigate only on <code>true</code>. With <code>.immediate</code> it runs once.</div><div class="tw"><table class=""><thead><tr><th>FlowType</th><th>After the server answers</th></tr></thead><tbody><tr><td><code>.detail</code> (default)</td><td>Result animation, then the transaction detail screen until the merchant closes it</td></tr><tr><td><code>.status</code></td><td>Brief result, then closes</td></tr><tr><td><code>.immediate</code></td><td>Closes at once</td></tr></tbody></table></div><div class="tw"><table class=""><thead><tr><th>readerMode</th><th>Card read by</th></tr></thead><tbody><tr><td><code>nil</code> (default) or <code>.tapToPay</code></td><td>Tap to Pay on iPhone</td></tr><tr><td><code>.external</code></td><td>A supported external reader</td></tr></tbody></table></div><div class="note tip"><b>Tip</b> Send your own <code>orderId</code> so you can match the transaction to your order later. Without one the SDK uses a new UUID.</div><h3>Failures during a payment</h3><div class="tw"><table class=""><thead><tr><th>What happened</th><th>What you receive</th></tr></thead><tbody><tr><td>Card declined</td><td><code>onPaymentProcessComplete</code>: <code>false</code>, with the transaction</td></tr><tr><td>Server or network error while submitting the card</td><td><code>onPaymentProcessComplete</code>: <code>false</code>, with <code>code</code> and <code>transaction</code> both <code>nil</code>. <code>onError</code> is not called.</td></tr><tr><td>Not signed in, device check failed, invalid parameters, reader could not start</td><td><code>onError</code></td></tr><tr><td>Merchant closed the screen</td><td><code>onCancelByUser</code></td></tr></tbody></table></div><div class="note warn"><b>Watch out</b> A <code>false</code> result with a <code>nil</code> transaction does not prove the card was not charged. Check <code>txnHistory</code> before you charge again.</div><h3>Pre-authorise, then capture</h3><div class="note warn"><b>Watch out</b> SwiftUI also has a type called <code>Transaction</code>. In a file that imports both, write <code>EdfaPaySoftPOS.Transaction</code>, or add <code>typealias PaymentTransaction = EdfaPaySoftPOS.Transaction</code>.</div><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>func preAuthorise() {
+    EdfaPayPlugin.shared.authorize(
+        txnParams: TxnParams(amount: "200.00"),
+        onError: { print($0.localizedDescription) },
+        onPaymentProcessComplete: { approved, _, transaction, done in
+            if approved, done { print("Keep this transaction:", transaction?.transactionNumber ?? "") }
+        }
+    )
+}
+
+func capture(_ authorised: EdfaPaySoftPOS.Transaction) {
+    EdfaPayPlugin.shared.capture(
+        txnParams: TxnParams(amount: "150.00", originalTransaction: authorised),
+        onError: { print($0.localizedDescription) },
+        onPaymentProcessComplete: { approved, _, _, done in if done { print(approved) } }
+    )
+}</code></pre></div><h3>Refund</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>func refund(_ purchase: EdfaPaySoftPOS.Transaction) {
+    EdfaPayPlugin.shared.refund(
+        txnParams: TxnParams(amount: "10.00", originalTransaction: purchase),
+        onError: { print($0.localizedDescription) },
+        onPaymentProcessComplete: { approved, _, _, done in if done { print(approved) } }
+    )
+}</code></pre></div><div class="note warn"><b>Watch out</b> <code>originalTransaction</code> must be <code>nil</code> for purchase and authorize, a purchase for refund, and an authorisation for capture. Otherwise <code>onError</code> receives a validation message.</div><h3>Reverse and void</h3><p>A reversal cancels a purchase shortly after it was made, without the card. <code>void</code> is the same operation.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>func cancelSale(_ sale: EdfaPaySoftPOS.Transaction) {
+    do {
+        try sale.reversible()        // purchase only, within 60 seconds of finishing
+    } catch {
+        return print(error.localizedDescription)   // offer a refund instead
+    }
+    EdfaPayPlugin.shared.reverse(
+        transaction: sale,
+        onSuccess: { response in print(response.isSuccess()) },
+        onError: { print($0.localizedDescription) }
+    )
+}
+
+func cancelLast() {
+    EdfaPayPlugin.shared.reverseLastTransaction(
+        onSuccess: { print($0.isSuccess()) },
+        onError: { print($0.localizedDescription) }
+    )
+}</code></pre></div><h3>Closing the SDK screen <span class="new">New in 1.0.1</span></h3><p><code>purchase</code>, <code>authorize</code>, <code>capture</code>, <code>refund</code> and <code>checkout</code> return a <code>TransactionUiHandle</code>.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>@MainActor
+func closeIfPossible(_ handle: TransactionUiHandle) {
+    print(handle.currentScreen.rawValue)     // e.g. SCAN_CARD, PIN_ENTRY
+    if handle.canDismiss { handle.dismiss() }  // reports onCancelByUser
+}</code></pre></div><p><code>canDismiss</code> is <code>false</code> while a card is being read or processed, and while Apple's Tap to Pay sheet waits for the card.</p><h3>Receipts</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.onlineReceiptUrl(
+    type: .transaction, id: "TRANSACTION_ID",
+    onSuccess: { url in print(url) },
+    onError: { print($0.localizedDescription) }
+)</code></pre></div><p>To print receipts, pass <code>onReceiptImageData</code> <span class="new">New in 1.0.1</span>. You get a 576 px wide PNG and the online receipt link, and the SDK detail screen shows <b>Print Receipt</b> instead of <b>View Receipt</b>.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.purchase(
+    txnParams: TxnParams(amount: "10.00"),
+    onError: { _ in },
+    onPaymentProcessComplete: { _, _, _, _ in },
+    onReceiptImageData: { png, url in print(png?.count ?? 0, url) }
+)</code></pre></div><div class="note tip"><b>Tip</b> Each call that accepts <code>onReceiptImageData</code> replaces the previous one, and leaving it out clears it. Pass it every time you want printing.</div><h3>PIN and timeouts</h3><ul><li>When the card needs a PIN, the SDK shows its own PIN screen.</li><li>Online (server-requested) PIN is not supported yet: the transaction fails and no PIN is sent.</li><li>If a payment request times out with <code>.detail</code> or <code>.status</code>, the SDK attempts a reversal; with <code>.immediate</code> it does not. Confirm the outcome in transaction history before charging again.</li></ul></section><section id="ttp"><h2>Tap to Pay on iPhone</h2><p>The SDK prepares Tap to Pay in the background after sign-in, so the first payment starts quickly. These calls let you show progress and handle account linking.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>print(EdfaPayPlugin.isTapToPaySupported)
+
+EdfaPayPlugin.shared.prepareTapToPay(
+    onProgress: { percent in print("Setting up", percent) },
+    onResult: { status in print(status.state.rawValue, status.message ?? "") }
+)
+
+EdfaPayPlugin.shared.getTapToPayStatus { status in
+    print(status.isReady, status.isLinkedAccount ?? false)
+}
+
+EdfaPayPlugin.shared.linkTapToPayAccount { status in
+    print(status.state.rawValue, status.isLinked, status.message ?? "")
+}
+
+EdfaPayPlugin.shared.presentTapToPayEducation { shown, message in
+    print(shown, message ?? "")
+}</code></pre></div><div class="tw"><table class=""><thead><tr><th>Link state</th><th>Meaning</th></tr></thead><tbody><tr><td><code>LINKED</code></td><td>The merchant accepted Apple's terms; the account is now linked</td></tr><tr><td><code>RELINKED</code> / <code>ALREADY_LINKED</code></td><td>The account was already linked</td></tr><tr><td><code>NOT_ENABLED</code></td><td>The merchant is not enabled for Tap to Pay. Contact EdfaPay.</td></tr><tr><td><code>NO_TOKEN</code></td><td>Sign in first</td></tr><tr><td><code>PERMISSION_DENIED</code></td><td>This merchant token may not link accounts</td></tr><tr><td><code>UNSUPPORTED</code></td><td>This iPhone cannot use Tap to Pay</td></tr><tr><td><code>FAILED</code></td><td>See <code>message</code></td></tr></tbody></table></div><ul><li>The first setup on a device can take a few minutes. Show the progress value.</li><li>Apple requires merchant education: offer <code>presentTapToPayEducation</code> (iOS 18 or later) after linking and from your settings.</li><li>Linking is checked before Apple prepares the reader, so Apple's terms sheet can appear during the first preparation.</li></ul><div class="note tip"><b>Tip</b> Call <code>prepareTapToPay</code> when your app returns to the foreground: iOS ends the reader session in the background.</div></section><section id="external"><h2>External reader</h2><p>Use an external reader on devices or in markets where Tap to Pay is not an option. It needs a reader integration supplied by EdfaPay; without one the SDK reports that no card reader is available.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>struct ReaderSettings: View {
+    @ObservedObject private var reader = EdfaExternalReader.shared
+    @State private var connecting = false
+
+    var body: some View {
+        Button(reader.isConnected ? "Reader connected" : "Connect reader") { connecting = true }
+            .sheet(isPresented: $connecting) {
+                EdfaPayPlugin.shared.connectExternalReader { connecting = false }
+            }
+    }
+}</code></pre></div><p>Then pay with <code>readerMode: .external</code>. The names <code>Notification.Name.edfaExternalReaderConnected</code> and <code>.edfaExternalReaderDisconnected</code> are available if you do not use SwiftUI observation.</p><div class="note tip"><b>Tip</b> Connect the reader before the customer is waiting, and show its connection state on your payment screen.</div></section><section id="records"><h2>History, reconciliation and terminal</h2><h3>Transactions</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>let page = Pagination(pageNumber: 0, pageSize: 20)
+
+EdfaPayPlugin.shared.txnHistory(
+    pagination: page,
+    onSuccess: { transactions in print(transactions.count) },
+    onError: { print($0.localizedDescription) }
+)
+
+EdfaPayPlugin.shared.txnDetail(
+    txnId: "TRANSACTION_ID",
+    onSuccess: { print($0.status) },
+    onError: { print($0.localizedDescription) }
+)</code></pre></div><h3>Reconciliation</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.reconcile(
+    onSuccess: { result in print(result.schemes?.count ?? 0) },
+    onError: { print($0.localizedDescription) }
+)
+
+EdfaPayPlugin.shared.reconciliationHistory(
+    pagination: Pagination(pageNumber: 0, pageSize: 20),
+    onSuccess: { print($0.count) },
+    onError: { print($0.localizedDescription) }
+)
+
+EdfaPayPlugin.shared.reconciliationDetail(
+    id: "RECONCILIATION_ID",
+    onSuccess: { print($0.transactionIds?.count ?? 0) },
+    onError: { print($0.localizedDescription) }
+)
+
+EdfaPayPlugin.shared.reconciliationReceipt(
+    id: "RECONCILIATION_ID",
+    onSuccess: { print($0.schemes?.count ?? 0) },
+    onError: { print($0.localizedDescription) }
+)</code></pre></div><h3>Terminal</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.terminalInfo(onSuccess: { print($0.text()) }, onError: nil)
+EdfaPayPlugin.shared.syncTerminal(onSuccess: { print("Synced") }, onError: { print($0) })
+EdfaPayPlugin.shared.activateTerminal(onSuccess: { print("Active") }, onError: { print($0) })
+EdfaPayPlugin.shared.deActivateTerminal(onSuccess: { print("Inactive") }, onError: { print($0) })</code></pre></div><p><code>TerminalInfo</code> also carries the merchant details printed on receipts, in English and Arabic (name, address, city, phone, category code, acquirer, currency symbol) <span class="new">New in 1.0.1</span>.</p><h3>Geofence check <span class="new">New in 1.0.1</span></h3><p>After a terminal is bound, and on return to the foreground at most every 10 minutes, the SDK sends the terminal's position to EdfaPay. It never asks for permission: it uses the device position only if your app already has it, otherwise the location given at sign-in, and sends nothing when neither exists.</p><div class="note tip"><b>Tip</b> Ask for location permission with your own explanation if your acquirer requires accurate terminal positions, and state the collection in your privacy details.</div></section><section id="integrations"><h2>Integrations</h2><h3>Cash register over the local network</h3><p>The SDK can accept requests from a cash register (ECR) as newline-delimited JSON over TCP.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>do {
+    try EdfaPayPlugin.shared.RemoteChannel.LocalNetwork(port: 8080, timeout: 30).open()
+} catch {
+    print(error.localizedDescription)
+}
+// later
+EdfaPayPlugin.shared.RemoteChannel.close()</code></pre></div><div class="code"><div class="ct"><span>Requests, then responses</span><button class="copy" type="button">Copy</button></div><pre><code>{"id":"req-1","fun":"purchase","data":{"amount":"10.00","orderId":"ref-1","flowType":"immediate"}}
+{"id":"req-2","fun":"reverseLastTransaction","data":{}}
+
+{"id":"req-1","status":"APPROVED","flowComplete":true,"transaction":{}}
+{"id":"req-1","status":"ERROR","message":"..."}</code></pre></div><div class="note warn"><b>Watch out</b> The channel is plain TCP with no authentication: any device on the same network can ask your terminal to start a payment or reverse the last one. Use it only on a private, trusted network and close it when not needed. With <code>detail</code> or <code>status</code> flow you receive two replies per request; act on the one with <code>flowComplete: true</code>.</div><h3>Webhooks</h3><p>The SDK can post each transaction and sign-in to your server.</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>let hook = Hook()
+    .transaction(url: "https://example.com/hooks/txn", header: ["Authorization": "Bearer TOKEN"])
+    .initiate(url: "https://example.com/hooks/init")
+
+EdfaPayPlugin.shared.configureHook(hook: hook)</code></pre></div><p>Body: <code>{"data": "&lt;base64 of the event JSON&gt;"}</code>, with headers <code>X-Device-Id</code> and <code>X-Device-Time</code>. The event has <code>type</code>, <code>status</code>, <code>id</code>, <code>data</code> and <code>terminalInfo</code>. Pass <code>encryptor:</code> to transform the base64 text before it is sent.</p><div class="note warn"><b>Watch out</b> Delivery is best effort: up to 5 attempts, 60 seconds apart, while the app is running. Do not use webhooks as your only record of a payment.</div><h3>Payment links and search</h3><p>Link payments need a merchant API key in the credentials (<code>EdfaPayCredentials.apiKey</code>).</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>EdfaPayPlugin.shared.invoicePayment(
+    method: .checkout, body: ["invoice_id": .string("INV-1")],
+    onSuccess: { print($0.checkoutDeeplink) },
+    onError: { print($0.localizedDescription) }
+)
+EdfaPayPlugin.shared.invoiceRefund(
+    body: ["invoice_id": .string("INV-1")],
+    onSuccess: { print($0.status) },
+    onError: { print($0.localizedDescription) }
+)
+EdfaPayPlugin.shared.transactionSearch(
+    params: ["status": .string("APPROVED")],
+    onSuccess: { print($0) }, onError: { print($0) }
+)
+EdfaPayPlugin.shared.pgTransactionStatus(
+    params: ["order_id": .string("order-123")],
+    onSuccess: { print($0) }, onError: { print($0) }
+)
+EdfaPayPlugin.shared.apiTransactionDetail(
+    id: "TRANSACTION_ID",
+    onSuccess: { print($0) }, onError: { print($0) }
+)</code></pre></div><h3>Device identity and secure storage</h3><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>let deviceId = EdfaPayPlugin.shared.Utils.getDeviceId()
+EdfaPayPlugin.shared.Utils.saveData(key: "shop_ref", value: "42",
+                                    onSuccess: { _ in }, onError: { _ in })
+EdfaPayPlugin.shared.Utils.getData(key: "shop_ref") { print($0 ?? "") }</code></pre></div></section><section id="security"><h2>Device security</h2><p>The SDK refuses to work on a device it considers unsafe <span class="new">New in 1.0.1</span>. Sign-in, payment, reconciliation, history and terminal calls report <b>Device Insecurity Detected</b> through their error callback; the error's <code>cause</code> lists the threats, one per line. <code>restoreSession</code> reports <code>false</code>.</p><div class="tw"><table class=""><thead><tr><th>Threat</th><th>Meaning</th><th>Allowed by development relax</th></tr></thead><tbody><tr><td><code>ROOTED_DEVICE</code></td><td>Jailbroken device</td><td>No</td></tr><tr><td><code>HOOKING_FRAMEWORK_DETECTED</code></td><td>Code-injection tool loaded</td><td>No</td></tr><tr><td><code>DEBUGGER_ATTACHED</code></td><td>A debugger is attached</td><td>Yes</td></tr><tr><td><code>EMULATOR_DETECTED</code></td><td>Running on the simulator</td><td>Yes</td></tr></tbody></table></div><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>#if DEBUG
+do { try EdfaPayPlugin.shared.applyDevRelaxSecurityChecks() }
+catch { print(error.localizedDescription) }   // throws outside development builds
+#endif
+
+do { try EdfaPayPlugin.shared.checkDeviceSecurity() }
+catch { print((error as? EdfaException)?.error.cause ?? "") }
+
+print(EdfaPayPlugin.shared.Utils.securityThreats())</code></pre></div><ul><li>Call <code>applyDevRelaxSecurityChecks()</code> before any other SDK call while developing. It throws in App Store and TestFlight builds.</li><li>iOS offers no way to detect Developer Mode, so Developer Mode on its own is not a threat.</li><li>Partners can switch individual checks with an encrypted configuration from EdfaPay: <code>updateSecurityChecks(_:key:)</code>.</li></ul><div class="note warn"><b>Watch out</b> Upgrading from 1.0.0: an app that runs under the Xcode debugger or in the simulator is refused until you add the relax call.</div></section><section id="usecases"><h2>Use cases</h2><div class="uc" id="uc-1"><h3>First launch on a new device</h3><p>The merchant installs your app and takes a first payment.</p><ol class="flow"><li><code>restoreSession</code> → false</li><li><code>initiate</code></li><li>OTP and profile</li><li>Bind a terminal</li><li>Tap to Pay setup and terms</li><li>Ready</li></ol><p>Code: <a href='#auth'>Sign-in and session</a>, <a href='#ttp'>Tap to Pay</a>.</p></div><div class="uc" id="uc-2"><h3>Daily relaunch</h3><p>The merchant opens the app in the morning.</p><ol class="flow"><li><code>restoreSession</code></li><li>true: payment screen</li><li>false: <code>initiate</code></li></ol><p>The SDK renews an expiring session before a payment. If it cannot, you get a session error: sign in again.</p></div><div class="uc" id="uc-3"><h3>Retail sale with Tap to Pay</h3><p>Counter sale with your own order number.</p><ol class="flow"><li><code>purchase(orderId:)</code></li><li>Customer taps</li><li>Result screen</li><li>Callback with <code>isFlowComplete</code></li><li>Print or share receipt</li></ol><p>Code: <a href='#payments'>Payments</a>.</p></div><div class="uc" id="uc-4"><h3>Unattended or fast checkout</h3><p>You show your own result screen.</p><ol class="flow"><li><code>purchase(flowType: .immediate)</code></li><li>Customer taps</li><li>One callback</li><li>Your result screen</li></ol><p>The SDK screen closes as soon as the server answers.</p></div><div class="uc" id="uc-5"><h3>Hotel or car rental</h3><p>Hold an amount now and take it later.</p><ol class="flow"><li><code>authorize</code></li><li>Store <code>transactionNumber</code></li><li>At checkout, <code>txnDetail</code></li><li><code>capture</code></li></ol><p>Code: <a href='#payments'>Pre-authorise, then capture</a>.</p></div><div class="uc" id="uc-6"><h3>Customer changes their mind</h3><p>Cancel a sale or give money back.</p><ol class="flow"><li>Within 60 seconds: <code>reverse</code> (no card)</li><li>Later: <code>refund</code> (card tap)</li></ol><p>Call <code>reversible()</code> to decide which button to show.</p></div><div class="uc" id="uc-7"><h3>The app closed or the network dropped mid-payment</h3><p>You do not know whether the card was charged.</p><ol class="flow"><li><code>restoreSession</code></li><li><code>txnHistory</code></li><li>Match your <code>orderId</code> or amount</li><li>Approved: deliver</li><li>Not wanted: <code>reverseLastTransaction</code></li></ol><p>Never retry a charge before checking.</p></div><div class="uc" id="uc-8"><h3>Merchant with several outlets</h3><p>One sign-in, several profiles or terminals.</p><ol class="flow"><li><code>verifyOtp</code></li><li><code>onProfileSelection</code></li><li><code>selectUser</code></li><li>Pick a terminal</li><li>Rebind if held elsewhere</li></ol><p>Code: <a href='#auth'>Sign-in and session</a>.</p></div><div class="uc" id="uc-9"><h3>Payment started by a cash register</h3><p>The till sends the amount, the iPhone takes the card.</p><ol class="flow"><li><code>RemoteChannel.open()</code></li><li>Till sends <code>purchase</code></li><li>SDK card screen</li><li>Reply to till</li></ol><p>Code and security note: <a href='#integrations'>Integrations</a>.</p></div><div class="uc" id="uc-10"><h3>End of day</h3><p>Settle and report.</p><ol class="flow"><li><code>reconcile</code></li><li>Show totals per scheme</li><li>Print or store the receipt</li><li><code>reconciliationHistory</code></li></ol><p>Code: <a href='#records'>Reconciliation</a>.</p></div></section><section id="errors"><h2>Error codes</h2><p>During a card payment, server and network failures do not reach <code>onError</code>; see <a href='#payments'>Failures during a payment</a>. Sign-in, reversal, history and the other calls report them through their error callback. <code>onError</code> gives you an <code>Error</code> that is an <code>EdfaException</code>. Read the typed error and its number:</p><div class="code"><div class="ct"><span>swift</span><button class="copy" type="button">Copy</button></div><pre><code>func handle(_ error: Error) {
+    let exception = EdfaException.with(error)
+    switch exception.error {
+    case .initialization(.sdkNotInitialized):
+        print("Sign in first")
+    case .network(.timeout):
+        print("Check history before retrying")
+    case .card(.noNfcTransceiver):
+        print("No card reader available")
+    default:
+        print(exception.code(), exception.error.message, exception.error.cause ?? "")
+    }
+}</code></pre></div><div class="note warn"><b>Watch out</b> Many conditions arrive as code <code>-1</code> with a specific message, including session expiry and device security. Show the message, and do not rely on the number alone.</div><h3>Messages reported as code -1</h3><div class="tw"><table class=""><thead><tr><th>Message</th><th>Cause</th><th>What to do</th></tr></thead><tbody><tr><td>Device Insecurity Detected</td><td>A security check failed. <code>cause</code> lists the threats.</td><td>See Device security.</td></tr><tr><td>No active session. Please initialize the SDK before performing this operation.</td><td>Not signed in.</td><td>Sign in.</td></tr><tr><td>EdfaPay session has expired and cannot be renewed. Please initialize the SDK again.</td><td>Refresh token expired.</td><td>Sign in again.</td></tr><tr><td>EdfaPay session cannot be renewed. Please initialize the SDK again.</td><td>Session refresh failed.</td><td>Sign in again.</td></tr><tr><td>Session not exist to renew, Please initialize the SDK first</td><td>No session.</td><td>Sign in.</td></tr><tr><td>There is a data conflict between the SDK and the server. Please reinitialize the EdfaPayPlugin.</td><td>Server error 602. The local session is cleared.</td><td>Sign in again.</td></tr><tr><td>Error during decryption</td><td>Server code 55: keys were reset.</td><td>Retry; sign in again if it repeats.</td></tr><tr><td>Online PIN is not supported yet. The PIN was not sent.</td><td>The card asked for online PIN.</td><td>Use another card.</td></tr><tr><td>Card read was cancelled.</td><td>The merchant cancelled on Apple's sheet. <code>cause</code> is <code>readCancelled</code>.</td><td>Offer Try Again.</td></tr><tr><td>Card read was not completed. Try again.</td><td>The read did not finish.</td><td>Retry.</td></tr><tr><td>No card reader is available in this app. Contact EdfaPay for external reader support.</td><td>External reader chosen without a reader integration .</td><td>Ask EdfaPay, or use Tap to Pay.</td></tr><tr><td>Tap to Pay on iPhone is not supported on this device.</td><td>Unsupported iPhone or missing entitlement.</td><td>Use an external reader.</td></tr><tr><td>This merchant is not enabled for Apple Tap to Pay. Contact Edfapay support to enable it.</td><td>No Tap to Pay token for this merchant.</td><td>Contact EdfaPay.</td></tr><tr><td>TTP token not available. initiate() must succeed before enabling Tap to Pay, or provide a fallback token via setTtpToken.</td><td>Not signed in, or token fetch failed.</td><td>Sign in and check the network.</td></tr><tr><td>Tap to Pay session expired — preparing a fresh session. Please try again.</td><td>iOS ended the reader session.</td><td>Retry.</td></tr><tr><td>Tap to Pay account is not linked and the token does not allow linking (missing LINK).</td><td>Linking not permitted.</td><td>Contact EdfaPay.</td></tr><tr><td>Transaction is not reversible. (See Stacktrace)</td><td>No finish date on the transaction.</td><td>Refund instead.</td></tr><tr><td>Transaction reversal window (60 seconds) has expired.</td><td>Too late to reverse.</td><td>Refund instead.</td></tr><tr><td>Transaction already reversed</td><td>It was already reversed.</td><td>Nothing to do.</td></tr><tr><td>originalTransaction should be null for …</td><td>Purchase or authorize received an original transaction.</td><td>Remove it.</td></tr><tr><td>originalTransaction shouldn't be null for …</td><td>Refund, capture or reversal without the original.</td><td>Pass it.</td></tr><tr><td>originalTransaction type should be …</td><td>Wrong original transaction type.</td><td>Refund a purchase; capture an authorisation.</td></tr><tr><td>This function requires the merchant `Api Key` in credentials (EdfaPayCredentials.apiKey).</td><td>Link payments without an API key.</td><td>Set <code>apiKey</code>.</td></tr><tr><td>No view controller available to present from</td><td>The app had no visible screen.</td><td>Call while the app is active.</td></tr><tr><td>Invalid remote-tunnel port</td><td>Bad port number.</td><td>Use a free port.</td></tr><tr><td>The app is not a development build; relaxed security checks are only allowed in one.</td><td>Relax call in a distributed build.</td><td>Guard it with <code>#if DEBUG</code>.</td></tr></tbody></table></div><h3>Server errors</h3><p>When EdfaPay rejects a request, <code>code()</code> is the server's error code, <code>error.message</code> the server message and <code>data()</code> the raw response body.</p><div class="tw"><table class=""><thead><tr><th>Server code</th><th>What the SDK does</th></tr></thead><tbody><tr><td><code>55</code></td><td>Resets the encryption keys and reports the error. Retry the payment.</td></tr><tr><td><code>555</code> / <code>601</code></td><td>Refreshes terminal configuration and keys, then retries once (purchase, refund, reversal).</td></tr><tr><td><code>602</code></td><td>Data conflict: clears the local session. Sign in again.</td></tr><tr><td><code>408</code></td><td>Reported as <code>.network(.timeout)</code> (2001).</td></tr></tbody></table></div><p>A declined card is not an error: it arrives in <code>onPaymentProcessComplete</code> with <code>approved == false</code>. Read <code>transaction.responseCode</code>, <code>transaction.responseReason</code> and <code>transaction.statusMessage()</code>.</p><h3>All typed codes (90)</h3><p>The list matches the Android SDK. <b>Raised on iOS</b> marks the codes this SDK reports today; the others exist for parity. Added in 1.0.1: 1007–1025, 2009, 2010, 3009, 4007, 4008, 5006–5010, 6008–6011, 7003–7005, 8003–8009.</p><div class="filters"><input id="q" type="search" placeholder="Search code, name or message" aria-label="Search errors"><select id="cat" aria-label="Category"><option value="">All categories</option><option>generic</option><option>initialization</option><option>network</option><option>card</option><option>kernel</option><option>terminal</option><option>transaction</option><option>authentication</option><option>validation</option><option>security</option></select><label><input type="checkbox" id="live"> Raised on iOS only</label><span id="count"></span></div><div class="tw"><table class="errors"><thead><tr><th>Code</th><th>Case</th><th>Message</th><th>What to do</th><th>Raised on iOS</th></tr></thead><tbody id="errs"><tr data-cat="generic" data-live="0"><td><b>1</b></td><td><code>.generic<wbr>(.somethingWentWrong)</code></td><td>Something went wrong, Try again later...</td><td>Show the message and retry.</td><td>—</td></tr><tr data-cat="generic" data-live="0"><td><b>2</b></td><td><code>.generic<wbr>(.nullDataOnSuccess)</code></td><td>Something went wrong, Null data passed to on success</td><td>Show the message and retry.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1001</b></td><td><code>.initialization<wbr>(.pluginNotInitialized)</code></td><td>Make sure you have initialized the EdfaPayPlugin properly before using it.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="1"><td><b>1002</b></td><td><code>.initialization<wbr>(.sdkNotInitialized)</code></td><td>EdfaPay SDK is not initialized, Please initialized it first.</td><td>Call <code>initiate</code> or <code>restoreSession</code> before this operation.</td><td>Yes</td></tr><tr data-cat="initialization" data-live="1"><td><b>1003</b></td><td><code>.initialization<wbr>(.sessionFailed)</code></td><td>Failed to create sdk session</td><td>Sign in again.</td><td>Yes</td></tr><tr data-cat="initialization" data-live="0"><td><b>1004</b></td><td><code>.initialization<wbr>(.configurationMissing)</code></td><td>Missing terminal configuration for merchant</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1005</b></td><td><code>.initialization<wbr>(.configurationInitFailed)</code></td><td>Failed to initialize partner configuration.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1006</b></td><td><code>.initialization<wbr>(.unsupportedSdkVersion)</code></td><td>App is running on unsupported sdk version of device</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1007</b></td><td><code>.initialization<wbr>(.remoteTunnelNotInitialized)</code></td><td>Remote tunnel not selected/initialized</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1008</b></td><td><code>.initialization<wbr>(.dataConflict)</code></td><td>There is a data conflict between the SDK and the server. Please reinitialize the EdfaPayPlugin.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1009</b></td><td><code>.initialization<wbr>(.dataClearFailed)</code></td><td>Please clear the app data/cache and restart the application.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1010</b></td><td><code>.initialization<wbr>(.contextNotInitialized)</code></td><td>Context not initialized, Make sure SDK is initialized before using it</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1011</b></td><td><code>.initialization<wbr>(.serverNotInitialized)</code></td><td>Initially call with EdfaPayServer.getInstance(application: Application)</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1012</b></td><td><code>.initialization<wbr>(.noActiveSession)</code></td><td>No active session. Please initialize the SDK before performing this operation.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1013</b></td><td><code>.initialization<wbr>(.sessionExpired)</code></td><td>EdfaPay session has expired and cannot be renewed. Please initialize the SDK again.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1014</b></td><td><code>.initialization<wbr>(.sessionCannotBeRenewed)</code></td><td>EdfaPay session cannot be renewed. Please initialize the SDK again.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1015</b></td><td><code>.initialization<wbr>(.sessionNotRefreshable)</code></td><td>Session is not refreshable. '[Refresh Token Not Exist]'</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1016</b></td><td><code>.initialization<wbr>(.sessionNotExistToRenew)</code></td><td>Session not exist to renew, Please initialize the SDK first</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1017</b></td><td><code>.initialization<wbr>(.sessionNotFound)</code></td><td>Session not found</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1018</b></td><td><code>.initialization<wbr>(.sessionStorageInitFailed)</code></td><td>Failed to create session space for your terminal</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1019</b></td><td><code>.initialization<wbr>(.configurationStorageInitFailed)</code></td><td>Failed to initiate EdfaPay configuration</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1020</b></td><td><code>.initialization<wbr>(.sessionDeleteFailed)</code></td><td>Failed to initiate current session to delete it.</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1021</b></td><td><code>.initialization<wbr>(.terminalConfigSaveFailed)</code></td><td>Failed to save terminal configuration</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1022</b></td><td><code>.initialization<wbr>(.partnerConfigSetupFailed)</code></td><td>Failed to setup SDK partner configuration</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1023</b></td><td><code>.initialization<wbr>(.securityConfigSetupFailed)</code></td><td>Failed to setup SDK security-check configuration</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1024</b></td><td><code>.initialization<wbr>(.canceledByUser)</code></td><td>Initialization canceled by user</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="initialization" data-live="0"><td><b>1025</b></td><td><code>.initialization<wbr>(.apiKeyRequired)</code></td><td>This function required merchant `Api Key` to be provided in credentials by `EdfaPayCredentials.setApiKey(apikey)`</td><td>Sign in again with <code>initiate</code>. If it persists, send logs to EdfaPay.</td><td>—</td></tr><tr data-cat="network" data-live="1"><td><b>2001</b></td><td><code>.network<wbr>(.timeout)</code></td><td>Http Request Timeout.</td><td>Check history before charging again.</td><td>Yes</td></tr><tr data-cat="network" data-live="1"><td><b>2002</b></td><td><code>.network<wbr>(.serverUrlInvalid)</code></td><td>Server url in Env.* is invalid or missing</td><td>Check the <code>environment</code> you set.</td><td>Yes</td></tr><tr data-cat="network" data-live="0"><td><b>2003</b></td><td><code>.network<wbr>(.environmentUndefined)</code></td><td>Server environment not available, Please contact edfapay administrator or sale</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>—</td></tr><tr data-cat="network" data-live="0"><td><b>2004</b></td><td><code>.network<wbr>(.nonceFailure)</code></td><td>Something went wrong at server, while getting nonce for attestation</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>—</td></tr><tr data-cat="network" data-live="0"><td><b>2005</b></td><td><code>.network<wbr>(.serverKeyFailure)</code></td><td>Something went wrong at server, while getting encryption key</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>—</td></tr><tr data-cat="network" data-live="1"><td><b>2006</b></td><td><code>.network<wbr>(.transactionProcessingFailure)</code></td><td>Something went wrong at server, while processing your transaction</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>Yes</td></tr><tr data-cat="network" data-live="1"><td><b>2007</b></td><td><code>.network<wbr>(.nullResponse)</code></td><td>Something went wrong at server, while processing your transaction</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>Yes</td></tr><tr data-cat="network" data-live="1"><td><b>2008</b></td><td><code>.network<wbr>(.generalServerError)</code></td><td>Something went wrong at server, Try again later...</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>Yes</td></tr><tr data-cat="network" data-live="0"><td><b>2009</b></td><td><code>.network<wbr>(.decryptionError)</code></td><td>Error during decryption</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>—</td></tr><tr data-cat="network" data-live="0"><td><b>2010</b></td><td><code>.network<wbr>(.serializationError)</code></td><td>Error converting to map</td><td>Check connectivity, then retry. Check history before repeating a payment.</td><td>—</td></tr><tr data-cat="card" data-live="0"><td><b>3001</b></td><td><code>.card<wbr>(.notSupported)</code></td><td>Card does not have supported scheme (Card Not Supported)</td><td>Ask for a different card scheme.</td><td>—</td></tr><tr data-cat="card" data-live="1"><td><b>3002</b></td><td><code>.card<wbr>(.invalidOrNotSupported)</code></td><td>Invalid card or does not have supported scheme.</td><td>Ask the customer to tap again or use another card.</td><td>Yes</td></tr><tr data-cat="card" data-live="0"><td><b>3003</b></td><td><code>.card<wbr>(.disconnectedWhileProcessing)</code></td><td>Card disconnected while processing</td><td>Ask the customer to tap again or use another card.</td><td>—</td></tr><tr data-cat="card" data-live="0"><td><b>3004</b></td><td><code>.card<wbr>(.appletNotSelected)</code></td><td>Applet is not selected</td><td>Ask the customer to tap again or use another card.</td><td>—</td></tr><tr data-cat="card" data-live="0"><td><b>3005</b></td><td><code>.card<wbr>(.tlvDecodingError)</code></td><td>TLV decoding error during PPSE select</td><td>Ask the customer to tap again or use another card.</td><td>—</td></tr><tr data-cat="card" data-live="0"><td><b>3006</b></td><td><code>.card<wbr>(.tlvDecodedNull)</code></td><td>TLV decoded null during PPSE select</td><td>Ask the customer to tap again or use another card.</td><td>—</td></tr><tr data-cat="card" data-live="0"><td><b>3007</b></td><td><code>.card<wbr>(.processingAidError)</code></td><td>PPSE:Response -&gt;  (61) application templates not exist</td><td>Ask the customer to tap again or use another card.</td><td>—</td></tr><tr data-cat="card" data-live="1"><td><b>3008</b></td><td><code>.card<wbr>(.noNfcTransceiver)</code></td><td>Transceiver not found for kernel or command execution</td><td>Use a Tap to Pay capable iPhone or connect an external reader.</td><td>Yes</td></tr><tr data-cat="card" data-live="0"><td><b>3009</b></td><td><code>.card<wbr>(.cardChannelNull)</code></td><td>Failed to perform command: card channel is null</td><td>Ask the customer to tap again or use another card.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4001</b></td><td><code>.kernel<wbr>(.notImplemented)</code></td><td>Kernel not implemented</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4002</b></td><td><code>.kernel<wbr>(.visaNotInitialized)</code></td><td>Visa kernel may not initialized</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4003</b></td><td><code>.kernel<wbr>(.mastercardNotInitialized)</code></td><td>Mastercard kernel may not initialized</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4004</b></td><td><code>.kernel<wbr>(.amexNotInitialized)</code></td><td>AMEX kernel may not initialized</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4005</b></td><td><code>.kernel<wbr>(.discoverNotInitialized)</code></td><td>Discover kernel may not initialized</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4006</b></td><td><code>.kernel<wbr>(.alcineoNotInitialized)</code></td><td>Alcineo kernel may not initialized</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4007</b></td><td><code>.kernel<wbr>(.instanceNull)</code></td><td>Kernel not initialized</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="kernel" data-live="0"><td><b>4008</b></td><td><code>.kernel<wbr>(.nfcTransceiverNotAttached)</code></td><td>Nfc transceiver not attached with kernel</td><td>Card processing problem. Report it to EdfaPay.</td><td>—</td></tr><tr data-cat="terminal" data-live="1"><td><b>5001</b></td><td><code>.terminal<wbr>(.preparationFailed)</code></td><td>SoftPosPreparationFailed: Failed to collect required data from server.</td><td>Check connectivity and the terminal, then <code>syncTerminal</code>.</td><td>Yes</td></tr><tr data-cat="terminal" data-live="0"><td><b>5002</b></td><td><code>.terminal<wbr>(.registrationFailed)</code></td><td>SoftPosPreparationFailed: Failed to register terminal.</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5003</b></td><td><code>.terminal<wbr>(.tsnNotFound)</code></td><td>TSN not found, Contact merchant admin</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5004</b></td><td><code>.terminal<wbr>(.counterFailed)</code></td><td>Failed to collect transaction counter from server</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5005</b></td><td><code>.terminal<wbr>(.invalidMerchantId)</code></td><td>Invalid mid provided to `authCode`</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5006</b></td><td><code>.terminal<wbr>(.noTerminalAvailable)</code></td><td>Terminal not available. Make sure the terminals are available with your merchant account</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5007</b></td><td><code>.terminal<wbr>(.configurationFailed)</code></td><td>Terminal configuration failed</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5008</b></td><td><code>.terminal<wbr>(.mastercardConfigNotInitialized)</code></td><td>Mastercard configs not initialized</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5009</b></td><td><code>.terminal<wbr>(.bindingTaskNull)</code></td><td>Failed to bind. TerminalBindingTask is null</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="terminal" data-live="0"><td><b>5010</b></td><td><code>.terminal<wbr>(.selectedTerminalNull)</code></td><td>Selected terminal is null or not available to register</td><td>Check the terminal assigned to the merchant; sync or rebind it.</td><td>—</td></tr><tr data-cat="transaction" data-live="0"><td><b>6001</b></td><td><code>.transaction<wbr>(.invalidParams)</code></td><td>Invalid or empty transaction parameters</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="0"><td><b>6002</b></td><td><code>.transaction<wbr>(.missingProcessingCode)</code></td><td>Missing provided processing code</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="1"><td><b>6003</b></td><td><code>.transaction<wbr>(.missingLastApproved)</code></td><td>The transaction not exist or not performed by this terminal/session</td><td>There is no last transaction on this device to reverse.</td><td>Yes</td></tr><tr data-cat="transaction" data-live="0"><td><b>6004</b></td><td><code>.transaction<wbr>(.notLastTransaction)</code></td><td>The transaction details you provided do not correspond to any last transaction.</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="0"><td><b>6005</b></td><td><code>.transaction<wbr>(.notExistToReverse)</code></td><td>The transaction not exist to reverse</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="0"><td><b>6006</b></td><td><code>.transaction<wbr>(.missingIdOrRrn)</code></td><td>The transaction details you provided have missing transaction id or rrn</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="1"><td><b>6007</b></td><td><code>.transaction<wbr>(.missingData)</code></td><td>The last transaction have some missing data</td><td>Pass the original transaction.</td><td>Yes</td></tr><tr data-cat="transaction" data-live="0"><td><b>6008</b></td><td><code>.transaction<wbr>(.notFound)</code></td><td>Transaction not exist</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="0"><td><b>6009</b></td><td><code>.transaction<wbr>(.alreadyReversed)</code></td><td>Transaction already reversed</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="0"><td><b>6010</b></td><td><code>.transaction<wbr>(.notReversible)</code></td><td>Transaction is not reversible. (See Stacktrace)</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="transaction" data-live="0"><td><b>6011</b></td><td><code>.transaction<wbr>(.dateMissing)</code></td><td>Transaction date cannot be null</td><td>Correct the request; verify the original transaction in history.</td><td>—</td></tr><tr data-cat="authentication" data-live="1"><td><b>7001</b></td><td><code>.authentication<wbr>(.failed)</code></td><td>Failed to authenticate Auth Code information.</td><td>Check the auth token or credentials for this environment.</td><td>Yes</td></tr><tr data-cat="authentication" data-live="0"><td><b>7002</b></td><td><code>.authentication<wbr>(.locationNotGranted)</code></td><td>Location permission required to pay</td><td>Check the credentials and sign in again.</td><td>—</td></tr><tr data-cat="authentication" data-live="0"><td><b>7003</b></td><td><code>.authentication<wbr>(.invalidOtpResponse)</code></td><td>Invalid/incomplete response at verifyOtp</td><td>Check the credentials and sign in again.</td><td>—</td></tr><tr data-cat="authentication" data-live="1"><td><b>7004</b></td><td><code>.authentication<wbr>(.profileSelectionCallbackMissing)</code></td><td>User profile selection is required but missing/null `onProfileSelection` callback argument</td><td>Pass <code>onProfileSelection</code> to <code>verifyOtp</code>.</td><td>Yes</td></tr><tr data-cat="authentication" data-live="0"><td><b>7005</b></td><td><code>.authentication<wbr>(.profileSelectionEmpty)</code></td><td>User profile selection is required but profiles are missing or empty</td><td>Check the credentials and sign in again.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8001</b></td><td><code>.validation<wbr>(.pinLengthInvalid)</code></td><td>Pin length should be configured to 4 or 6</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8002</b></td><td><code>.validation<wbr>(.envValueUpdateFailed)</code></td><td>You are only allowed to update value at Env.DEMO</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8003</b></td><td><code>.validation<wbr>(.invalidFontScale)</code></td><td>fontScale value should not be greater than 1.5f</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8004</b></td><td><code>.validation<wbr>(.invalidAuthCodeFormat)</code></td><td>Invalid `authCode` format</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8005</b></td><td><code>.validation<wbr>(.merchantIdTooLong)</code></td><td>Merchant ID should not exceed the length 16</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8006</b></td><td><code>.validation<wbr>(.invalidTransactionReference)</code></td><td>Invalid transaction reference</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8007</b></td><td><code>.validation<wbr>(.emailPasswordRequired)</code></td><td>Email and Password required</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8008</b></td><td><code>.validation<wbr>(.phoneRequired)</code></td><td>Country code and phone number required</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="validation" data-live="0"><td><b>8009</b></td><td><code>.validation<wbr>(.tokenRequired)</code></td><td>Token required</td><td>Fix the input value.</td><td>—</td></tr><tr data-cat="security" data-live="1"><td><b>9001</b></td><td><code>.security<wbr>(.encryptionFailed)</code></td><td>Failed to encrypt sensitive data - encryption key is missing or invalid</td><td>Sign in again, or call <code>getInitialKey</code>.</td><td>Yes</td></tr></tbody></table></div></section><section id="tips"><h2>Tips, checklist and troubleshooting</h2><h3>Good practice</h3><ul><li>Keep a single place in your app that calls the SDK and handles its errors.</li><li>Disable your Pay button until <code>onError</code>, <code>onCancelByUser</code> or the final callback arrives.</li><li>Format amounts with a dot and two decimals (<code>"10.00"</code>), independent of the device locale.</li><li>Store <code>orderId</code>, <code>transactionNumber</code> and <code>rrn</code> with every sale.</li><li>Test cancel, decline, no network and app-to-background, not only approvals.</li><li>Never log card data, tokens or OTPs.</li></ul><h3>Go-live checklist</h3><ul class="check"><li>Distribution entitlement for Tap to Pay is on the release provisioning profile</li><li><code>environment</code> is <code>.production</code></li><li><code>enableLogs</code> is off and the relax call is inside <code>#if DEBUG</code></li><li>All needed Info.plist usage descriptions are present</li><li>Merchant education is reachable in the app</li><li>Refund, reversal and reconciliation are tested</li><li>Your privacy details cover location and device identifiers</li><li>A release build is tested on a real iPhone, not attached to Xcode</li></ul><h3>Troubleshooting</h3><div class="tw"><table class=""><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Every call fails with Device Insecurity Detected</td><td>Debugger or simulator</td><td>Call <code>applyDevRelaxSecurityChecks()</code> first</td></tr><tr><td><code>onError</code> 1002 and no screen</td><td>Not signed in</td><td>Sign in or restore the session</td></tr><tr><td>Tap to Pay unsupported on a new iPhone</td><td>Entitlement missing from the profile</td><td>Add the entitlement and regenerate the profile</td></tr><tr><td>Success handled twice</td><td><code>.detail</code> flow callback</td><td>Act on <code>isFlowComplete == true</code></td></tr><tr><td>External reader option reports an error</td><td>No reader integration in the app</td><td>Ask EdfaPay for the reader integration</td></tr><tr><td>App quits when opening the reader or QR screen</td><td>Missing usage description</td><td>Add the Info.plist key</td></tr><tr><td>Compile error: 'Transaction' is ambiguous</td><td>SwiftUI has the same type name</td><td>Write <code>EdfaPaySoftPOS.Transaction</code></td></tr><tr><td>Payment cannot run in the simulator</td><td>No NFC in the simulator</td><td>Use a physical iPhone</td></tr></tbody></table></div></section><section id="api"><h2>API reference</h2><h3>EdfaPayPlugin.shared</h3><div class="tw"><table class=""><thead><tr><th>Member</th><th>Purpose</th></tr></thead><tbody><tr><td><code>initiate(credentials:onSuccess:onTerminalBindingTask:onError:)</code></td><td>Sign in</td></tr><tr><td><code>restoreSession(completion:)</code></td><td>Resume a saved session</td></tr><tr><td><code>logoutCurrentSession(completion:)</code></td><td>Sign out</td></tr><tr><td><code>getSessionId() / getSessionDetail()</code></td><td>Current session</td></tr><tr><td><code>purchase / authorize / capture / refund</code></td><td>Card transactions</td></tr><tr><td><code>checkout(type:txnParams:readerMode:flowType:…)</code></td><td>Card flow by type</td></tr><tr><td><code>reverse / void / reverseLastTransaction</code></td><td>Cancel a purchase</td></tr><tr><td><code>txnHistory / txnDetail</code></td><td>Transactions</td></tr><tr><td><code>reconcile / reconciliationHistory / reconciliationDetail / reconciliationReceipt</code></td><td>Settlement</td></tr><tr><td><code>terminalInfo / syncTerminal / activateTerminal / deActivateTerminal</code></td><td>Terminal</td></tr><tr><td><code>isTapToPaySupported / prepareTapToPay / getTapToPayStatus / linkTapToPayAccount / presentTapToPayEducation</code></td><td>Tap to Pay</td></tr><tr><td><code>connectExternalReader(onDismiss:) / isExternalReaderConnected</code></td><td>External reader</td></tr><tr><td><code>onlineReceiptUrl / invoicePayment / invoiceRefund / transactionSearch / apiTransactionDetail / pgTransactionStatus</code></td><td>Receipts, links, search</td></tr><tr><td><code>configureHook / setPartnerConfig / updateSecurityChecks</code></td><td>Configuration</td></tr><tr><td><code>checkDeviceSecurity / applyDevRelaxSecurityChecks</code></td><td>Device security</td></tr></tbody></table></div><h3>Extension</h3><div class="tw"><table class=""><thead><tr><th>Member</th><th>Purpose</th></tr></thead><tbody><tr><td><code>loginWithCredentials / loginWithPhone / loginWithToken</code></td><td>Start sign-in</td></tr><tr><td><code>verifyOtp / resendOtp / selectUser</code></td><td>Complete sign-in</td></tr><tr><td><code>getAvailableTerminal / registerTerminal / unbindTerminal</code></td><td>Terminal binding</td></tr><tr><td><code>getTerminalConfig / getInitialKey</code></td><td>Prepare the terminal</td></tr><tr><td><code>getUserInfo / getProfileInfo</code></td><td>Account details</td></tr><tr><td><code>renewSessionIfRequiredAndPossible</code></td><td>Keep the session alive</td></tr></tbody></table></div><h3>Utils and RemoteChannel</h3><div class="tw"><table class=""><thead><tr><th>Member</th><th>Purpose</th></tr></thead><tbody><tr><td><code>Utils.getDeviceId(merchantId:)</code></td><td>Stable device identifier</td></tr><tr><td><code>Utils.securityThreats()</code></td><td>Detected threats</td></tr><tr><td><code>Utils.saveData / getData</code></td><td>Secure key-value storage</td></tr><tr><td><code>RemoteChannel.LocalNetwork(port:timeout:).open() / close()</code></td><td>Cash register channel</td></tr></tbody></table></div><h3>Main types</h3><div class="tw"><table class=""><thead><tr><th>Type</th><th>Key fields</th></tr></thead><tbody><tr><td><code>TxnParams</code></td><td>amount, orderId, originalTransaction, transactionType</td></tr><tr><td><code>Transaction</code></td><td>amount, currency, status, rrn, transactionNumber, authCode, cardNumber, scheme_id, responseCode, responseReason, createdDate, finishDate</td></tr><tr><td><code>TxnResponse</code></td><td>isSuccess(), code, message, transaction</td></tr><tr><td><code>Terminal</code></td><td>terminalId, trsm, providerTid, deviceId, isBoundToOtherDevice</td></tr><tr><td><code>SessionDetail</code></td><td>sessionId, email, tsn, terminalId, merchantId</td></tr><tr><td><code>ProfileInfo</code></td><td>userName, email, phone, outletName, terminalId, merchantId, userRole</td></tr><tr><td><code>Pagination</code></td><td>pageNumber (from 0), pageSize, sortOrder, sortBy</td></tr><tr><td><code>EdfaException</code></td><td>error, code(), data(), isHttpTimeout()</td></tr></tbody></table></div></section><section id="changes"><h2>What's new in 1.0.1</h2><p>Changes since 1.0.0.</p><ul><li>Device security is enforced on SDK calls; add <code>applyDevRelaxSecurityChecks()</code> for development.</li><li>Threat names now match Android: <code>ROOTED_DEVICE</code>, <code>DEBUGGER_ATTACHED</code>, <code>EMULATOR_DETECTED</code>, <code>HOOKING_FRAMEWORK_DETECTED</code>.</li><li><code>TransactionUiHandle</code> returned by card operations.</li><li><code>onReceiptImageData</code> and Print Receipt.</li><li>Merchant receipt fields on <code>TerminalInfo</code>.</li><li>Additional typed error codes.</li><li>Terminal geofence check.</li><li>Cancelling on Apple's Tap to Pay sheet keeps the SDK screen open with Try Again.</li></ul></section>
+<footer>EdfaPay SoftPOS iOS SDK integration guide. Ask your EdfaPay contact for credentials, entitlement help and reader options.</footer>
+</main>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const t=b.closest('.code').querySelector('code').textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){
+    const r=document.createRange();r.selectNodeContents(b.closest('.code').querySelector('code'));
+    const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
+  setTimeout(()=>b.textContent='Copy',1500)}));
+const q=document.getElementById('q'),cat=document.getElementById('cat'),live=document.getElementById('live'),rows=[...document.querySelectorAll('#errs tr')];
+function filter(){const t=q.value.trim().toLowerCase();let n=0;rows.forEach(r=>{
+  const ok=(!t||r.textContent.toLowerCase().includes(t))&&(!cat.value||r.dataset.cat===cat.value)&&(!live.checked||r.dataset.live==='1');
+  r.hidden=!ok;if(ok)n++});document.getElementById('count').textContent=n+' of '+rows.length}
+[q,cat,live].forEach(e=>e.addEventListener('input',filter));filter();
+const links=[...document.querySelectorAll('nav a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
